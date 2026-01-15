@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>إنشاء حساب برقم الهاتف - جميع الدول</title>
+<style>
+* { box-sizing: border-box; margin:0; padding:0; }
+body {
+  font-family: system-ui, -apple-system, Tahoma, sans-serif;
+  background: #f0f2f5;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.container {
+  background: white;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  padding: 32px;
+  width: 100%;
+  max-width: 460px;
+}
+h1 { text-align: center; margin-bottom: 28px; color: #1a1a1a; font-size: 1.55rem; }
+.form-group { margin-bottom: 20px; }
+label { display: block; margin-bottom: 8px; font-weight: 600; color: #333; }
+
+.phone-container {
+  display: flex;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  overflow: hidden;
+  background: #fafafa;
+}
+.country-select {
+  padding: 0 8px;
+  background: #f5f5f5;
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.country-select select {
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  outline: none;
+  cursor: pointer;
+}
+.phone-input {
+  flex: 1;
+  padding: 14px 16px;
+  border: none;
+  font-size: 1.05rem;
+  direction: ltr;
+  text-align: left;
+  outline: none;
+  background: transparent;
+}
+button {
+  width: 100%;
+  padding: 14px;
+  background: #0066ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 12px;
+}
+button:disabled {
+  background: #94b3ff;
+  cursor: not-allowed;
+}
+.message { margin-top: 16px; text-align: center; font-size: 0.95rem; }
+.success { color: #28a745; }
+.error { color: #dc3545; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<h1>إنشاء حساب جديد</h1>
+<form id="signupForm">
+  <div class="form-group">
+    <label>رقم الهاتف</label>
+    <div class="phone-container">
+      <div class="country-select">
+        <span id="selectedFlag">🇪🇬</span>
+        <select id="countryCode"></select>
+      </div>
+      <input type="tel" id="phone" class="phone-input" placeholder="1012345678" required>
+    </div>
+  </div>
+  <button type="submit" id="submitBtn">إرسال كود التفعيل</button>
+</form>
+<div id="message" class="message"></div>
+</div>
+
+<script>
+// كل الدول موجودة هنا مباشرة
+const countries = [
+  {"name":"أفغانستان","code":"+93","iso":"af"},
+  {"name":"ألبانيا","code":"+355","iso":"al"},
+  {"name":"الجزائر","code":"+213","iso":"dz"},
+  {"name":"أندورا","code":"+376","iso":"ad"},
+  {"name":"أنغولا","code":"+244","iso":"ao"},
+  {"name":"أنتيغوا وباربودا","code":"+1-268","iso":"ag"},
+  {"name":"الأرجنتين","code":"+54","iso":"ar"},
+  {"name":"أرمينيا","code":"+374","iso":"am"},
+  {"name":"أستراليا","code":"+61","iso":"au"},
+  {"name":"النمسا","code":"+43","iso":"at"},
+  {"name":"أذربيجان","code":"+994","iso":"az"},
+  {"name":"الباهاما","code":"+1-242","iso":"bs"},
+  {"name":"البحرين","code":"+973","iso":"bh"},
+  {"name":"بنغلاديش","code":"+880","iso":"bd"},
+  {"name":"بربادوس","code":"+1-246","iso":"bb"},
+  {"name":"بيلاروس","code":"+375","iso":"by"},
+  {"name":"بلجيكا","code":"+32","iso":"be"},
+  {"name":"بليز","code":"+501","iso":"bz"},
+  {"name":"بنين","code":"+229","iso":"bj"},
+  {"name":"بوتان","code":"+975","iso":"bt"},
+  {"name":"بوليفيا","code":"+591","iso":"bo"},
+  {"name":"البوسنة والهرسك","code":"+387","iso":"ba"},
+  {"name":"بوتسوانا","code":"+267","iso":"bw"},
+  {"name":"البرازيل","code":"+55","iso":"br"},
+  {"name":"بروناي","code":"+673","iso":"bn"},
+  {"name":"بلغاريا","code":"+359","iso":"bg"},
+  {"name":"بوركينا فاسو","code":"+226","iso":"bf"},
+  {"name":"بوروندي","code":"+257","iso":"bi"},
+  {"name":"كمبوديا","code":"+855","iso":"kh"},
+  {"name":"الكاميرون","code":"+237","iso":"cm"},
+  {"name":"كندا","code":"+1","iso":"ca"},
+  {"name":"الرأس الأخضر","code":"+238","iso":"cv"},
+  {"name":"جمهورية أفريقيا الوسطى","code":"+236","iso":"cf"},
+  {"name":"تشاد","code":"+235","iso":"td"},
+  {"name":"تشيلي","code":"+56","iso":"cl"},
+  {"name":"الصين","code":"+86","iso":"cn"},
+  {"name":"كولومبيا","code":"+57","iso":"co"},
+  {"name":"جزر القمر","code":"+269","iso":"km"},
+  {"name":"الكونغو - برازافيل","code":"+242","iso":"cg"},
+  {"name":"الكونغو الديمقراطية","code":"+243","iso":"cd"},
+  {"name":"كوستاريكا","code":"+506","iso":"cr"},
+  {"name":"كرواتيا","code":"+385","iso":"hr"},
+  {"name":"كوبا","code":"+53","iso":"cu"},
+  {"name":"قبرص","code":"+357","iso":"cy"},
+  {"name":"التشيك","code":"+420","iso":"cz"},
+  {"name":"الدنمارك","code":"+45","iso":"dk"},
+  {"name":"جيبوتي","code":"+253","iso":"dj"},
+  {"name":"دومينيكا","code":"+1-767","iso":"dm"},
+  {"name":"جمهورية الدومينيكان","code":"+1-809","iso":"do"},
+  {"name":"الإكوادور","code":"+593","iso":"ec"},
+  {"name":"مصر","code":"+20","iso":"eg"},
+  {"name":"السلفادور","code":"+503","iso":"sv"},
+  {"name":"إريتريا","code":"+291","iso":"er"},
+  {"name":"إستونيا","code":"+372","iso":"ee"},
+  {"name":"إثيوبيا","code":"+251","iso":"et"},
+  {"name":"فيجي","code":"+679","iso":"fj"},
+  {"name":"فنلندا","code":"+358","iso":"fi"},
+  {"name":"فرنسا","code":"+33","iso":"fr"},
+  {"name":"الغابون","code":"+241","iso":"ga"},
+  {"name":"غامبيا","code":"+220","iso":"gm"},
+  {"name":"جورجيا","code":"+995","iso":"ge"},
+  {"name":"ألمانيا","code":"+49","iso":"de"},
+  {"name":"غانا","code":"+233","iso":"gh"},
+  {"name":"اليونان","code":"+30","iso":"gr"},
+  {"name":"غرينادا","code":"+1-473","iso":"gd"},
+  {"name":"غواتيمالا","code":"+502","iso":"gt"},
+  {"name":"غينيا","code":"+224","iso":"gn"},
+  {"name":"غينيا بيساو","code":"+245","iso":"gw"},
+  {"name":"غيانا","code":"+592","iso":"gy"},
+  {"name":"هايتي","code":"+509","iso":"ht"},
+  {"name":"هندوراس","code":"+504","iso":"hn"},
+  {"name":"المجر","code":"+36","iso":"hu"},
+  {"name":"آيسلندا","code":"+354","iso":"is"},
+  {"name":"الهند","code":"+91","iso":"in"},
+  {"name":"إندونيسيا","code":"+62","iso":"id"},
+  {"name":"إيران","code":"+98","iso":"ir"},
+  {"name":"العراق","code":"+964","iso":"iq"},
+  {"name":"أيرلندا","code":"+353","iso":"ie"},
+  {"name":"إسرائيل","code":"+972","iso":"il"},
+  {"name":"إيطاليا","code":"+39","iso":"it"},
+  {"name":"اليابان","code":"+81","iso":"jp"},
+  {"name":"الأردن","code":"+962","iso":"jo"},
+  {"name":"كازاخستان","code":"+7","iso":"kz"},
+  {"name":"كينيا","code":"+254","iso":"ke"},
+  {"name":"كوريا الشمالية","code":"+850","iso":"kp"},
+  {"name":"كوريا الجنوبية","code":"+82","iso":"kr"},
+  {"name":"الكويت","code":"+965","iso":"kw"},
+  {"name":"لبنان","code":"+961","iso":"lb"},
+  {"name":"ليبيا","code":"+218","iso":"ly"},
+  {"name":"ماليزيا","code":"+60","iso":"my"},
+  {"name":"مصر","code":"+20","iso":"eg"},
+  {"name":"المملكة المتحدة","code":"+44","iso":"gb"},
+  {"name":"الولايات المتحدة","code":"+1","iso":"us"}
+    {"name":"أفغانستان","code":"+93","iso":"af"}, // 40
+  {"name":"ألبانيا","code":"+355","iso":"al"},
+  {"name":"الجزائر","code":"+213","iso":"dz"},
+  {"name":"أندورا","code":"+376","iso":"ad"},
+  {"name":"أنغولا","code":"+244","iso":"ao"}, // 450
+  {"name":"أنغولا","code":"+244","iso":"ao"}, 
+  {"name":"أنغولا","code":"+244","iso":"ao"}, 
+  {"name":"أذربيجان","code":"+994","iso":"az"}, // 420
+  {"name":"جزر القمر","code":"+269","iso":"km"}, // 470
+  {"name":"مصر","code":"+20","iso":"eg"}, // 250
+  {"name":"السودان","code":"+249","iso":"sd"}, // 650
+  {"name":"السنغال","code":"+221","iso":"sn"}, // 620
+  {"name":"ماليزيا","code":"+60","iso":"my"}, // 620
+  {"name":"موزمبيق","code":"+258","iso":"mz"}, // 620
+  {"name":"أوزبكستان","code":"+998","iso":"uz"}, // 585
+  {"name":"زامبيا","code":"+260","iso":"zm"}, // 585
+  {"name":"سلوفينيا","code":"+386","iso":"si"}, // 585
+  {"name":"باكستان","code":"+92","iso":"pk"}, // 500
+  {"name":"لبنان","code":"+961","iso":"lb"}, // 585
+  {"name":"طاجيكستان","code":"+992","iso":"tj"}, // 400
+  {"name":"فنزويلا","code":"+58","iso":"ve"}, // 270
+  {"name":"بوركينا فاسو","code":"+226","iso":"bf"}, // 500
+  {"name":"غواتيمالا","code":"+502","iso":"gt"}, // 370
+  {"name":"إيران","code":"+98","iso":"ir"}, // 350
+  {"name":"زيمبابوي","code":"+263","iso":"zw"}, // 350
+  {"name":"اليمن","code":"+967","iso":"ye"}, // 250
+  {"name":"ميانمار","code":"+95","iso":"mm"} // 800
+  // باقي الدول ممكن تضيفها بنفس الصيغة لو تحب
+];
+
+const countrySelect = document.getElementById("countryCode");
+const selectedFlag = document.getElementById("selectedFlag");
+const phoneInput = document.getElementById("phone");
+const submitBtn = document.getElementById("submitBtn");
+const messageDiv = document.getElementById("message");
+
+// ملء dropdown
+countries.forEach(c => {
+  const option = document.createElement("option");
+  option.value = c.code;
+  option.textContent = `${c.code} — ${c.name}`;
+  option.dataset.iso = c.iso;
+  countrySelect.appendChild(option);
+});
+
+function updateFlag() {
+  const iso = countrySelect.selectedOptions[0].dataset.iso;
+  selectedFlag.innerHTML = `<img src="https://flagcdn.com/24x18/${iso}.png" style="vertical-align:middle">`;
+}
+
+countrySelect.addEventListener("change", updateFlag);
+updateFlag();
+
+document.getElementById("signupForm").addEventListener("submit", e => {
+  e.preventDefault();
+  let number = phoneInput.value.replace(/\D/g, "");
+  if (!number) return showMessage("أدخل رقم الهاتف", "error");
+  if (number.startsWith("0")) number = number.slice(1);
+  const fullNumber = countrySelect.value + number;
+  showMessage(`تم محاكاة إرسال الكود إلى: ${fullNumber}`, "success");
+  submitBtn.disabled = true;
+  setTimeout(() => submitBtn.disabled = false, 8000);
+});
+
+function showMessage(text, type) {
+  messageDiv.textContent = text;
+  messageDiv.className = `message ${type}`;
+}
+</script>
+
+</body>
+</html>
